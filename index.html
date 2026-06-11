@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배당 정규화 검증 현황</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#e6e9ee;--line2:#eef1f4;--txt:#16191d;--mut:#6b7280;--mut2:#9aa1ab;
+--acc:#2563eb;--ok:#0a8f5b;--okbg:#e7f6ef;--warn:#b45309;--chip:#eef1f4;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;font-size:14px;line-height:1.55}
+.page{max-width:1040px;margin:0 auto;padding:22px 18px 70px}
+h1{font-size:21px;margin:0 0 4px}.lead{color:var(--mut);font-size:13px;margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+.stat .n{font-size:26px;font-weight:800;letter-spacing:-.02em}.stat .n.ok{color:var(--ok)}
+.stat .k{font-size:12px;color:var(--mut);margin-top:3px}.stat .s{font-size:11px;color:var(--mut2);margin-top:2px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.sec h2{font-size:14px;margin:0 0 4px}.sec .sub{font-size:12px;color:var(--mut);margin:0 0 12px}
+.layers{display:flex;gap:10px;flex-wrap:wrap}
+.layer{flex:1;min-width:180px;border:1px solid var(--line2);border-radius:10px;padding:11px 13px;background:#fafbfc}
+.layer .t{font-size:12.5px;font-weight:700;margin-bottom:3px}.layer .t .ck{color:var(--ok)}
+.layer .d{font-size:11.5px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cell{border:1px solid var(--line);border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;background:#fff}
+.cell .top{display:flex;align-items:center;gap:6px}
+.cell .ck{width:16px;height:16px;border-radius:50%;background:var(--okbg);color:var(--ok);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cell .nm{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell .meta{font-size:11px;color:var(--mut)}
+.cell .src{font-size:9px;padding:1px 5px;border-radius:6px;margin-left:auto}
+.src-json{background:#eef2ff;color:#4f6bed}.src-mhtml{background:#fff4e6;color:#b4730a}
+.pay{color:var(--ok)}.nopay{color:var(--mut2)}
+.cov{display:flex;flex-direction:column;gap:7px}
+.covrow{display:flex;align-items:center;gap:10px;font-size:12px}
+.covrow .lab{width:120px;color:var(--mut)}
+.bar{flex:1;height:9px;background:var(--chip);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.covrow .v{width:54px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+.note b{color:var(--txt)}
+@media(max-width:760px){.stats,.grid{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="page">
+<h1>배당 정규화 검증 현황</h1>
+<p class="lead">서로 다른 회사 <b id="tot"></b>개의 「배당에 관한 사항」을 표준 스키마로 정규화하고, 자동 QA로 원문과 대조한 결과입니다.</p>
+<div class="stats" id="stats"></div>
+
+<div class="sec"><h2>검증 방법 (자동 QA 4단계)</h2><p class="sub">새 데이터가 들어올 때마다 동일하게 자동 실행됩니다.</p>
+<div class="layers">
+  <div class="layer"><div class="t"><span class="ck">✔</span> A. 커버리지</div><div class="d">모든 회사에서 배당 섹션·지표 추출 성공, 필수 필드 누락 0</div></div>
+  <div class="layer"><div class="t"><span class="ck">✔</span> B. 매핑 완전성</div><div class="d">지표 라벨 → 표준 key 매핑, 미매핑 0건</div></div>
+  <div class="layer"><div class="t"><span class="ck">✔</span> C. 자기일관성</div><div class="d">피벗·종류별 값이 원천과 100% 일치</div></div>
+  <div class="layer"><div class="t"><span class="ck">✔</span> D. 원문 독립대조</div><div class="d">원문 표를 정규화 코드와 무관하게 재스캔해 값 대조, 불일치 0</div></div>
+</div></div>
+
+<div class="sec"><h2>회사별 정규화 결과 <span style="color:var(--ok);font-size:12px">전부 통과</span></h2>
+<p class="sub">각 칸 = 1개사. ✔ 정규화 성공 · 지표 행 수 · 배당/무배당 · 출처(JSON 파싱본 / DART 원문 mhtml)</p>
+<div class="grid" id="grid"></div></div>
+
+<div class="sec"><h2>표준 지표 커버리지</h2><p class="sub">11개 표준 지표가 각 회사에서 얼마나 채워졌는지 (배당 관련 지표는 배당 실시 회사 위주로 존재)</p>
+<div class="cov" id="cov"></div></div>
+
+<p class="note">→ 회사별 <b>원문 ↔ 정규화 1:1 대조</b>는 <b>배당_원문검증_뷰.html</b>에서 직접 클릭해 확인할 수 있습니다. 위 D단계가 그걸 자동화한 결과입니다.</p>
+</div>
+<script>
+const D={"companies": [{"c": "주식회사 에스앤디", "s": "json", "d": true, "n": 15, "u": 0}, {"c": "주식회사 비보존제약", "s": "json", "d": false, "n": 7, "u": 0}, {"c": "프리시젼바이오 주식회사", "s": "json", "d": false, "n": 7, "u": 0}, {"c": "주식회사 한텍", "s": "json", "d": true, "n": 15, "u": 0}, {"c": "현대자동차 주식회사", "s": "json", "d": true, "n": 15, "u": 0}, {"c": "수성웹툰 주식회사", "s": "json", "d": false, "n": 7, "u": 0}, {"c": "코스모화학(주)", "s": "json", "d": false, "n": 7, "u": 0}, {"c": "주식회사 차바이오텍", "s": "json", "d": false, "n": 15, "u": 0}, {"c": "(주)신한알파위탁관리부동산투자회사", "s": "json", "d": true, "n": 15, "u": 0}, {"c": "삼천당제약 주식회사", "s": "json", "d": true, "n": 11, "u": 0}, {"c": "DB하이텍", "s": "mhtml", "d": true, "n": 17, "u": 0}, {"c": "HD건설기계", "s": "mhtml", "d": true, "n": 9, "u": 0}, {"c": "고려아연", "s": "mhtml", "d": true, "n": 15, "u": 0}, {"c": "금양", "s": "mhtml", "d": false, "n": 11, "u": 0}, {"c": "동화기업", "s": "mhtml", "d": false, "n": 11, "u": 0}, {"c": "롯데물산", "s": "mhtml", "d": true, "n": 15, "u": 0}, {"c": "미래에셋증권", "s": "mhtml", "d": true, "n": 19, "u": 0}, {"c": "삼성공조", "s": "mhtml", "d": true, "n": 11, "u": 0}, {"c": "삼성에피스홀딩스", "s": "mhtml", "d": false, "n": 15, "u": 0}, {"c": "삼천당제약", "s": "mhtml", "d": true, "n": 11, "u": 0}, {"c": "성일하이텍", "s": "mhtml", "d": false, "n": 7, "u": 0}, {"c": "아바코", "s": "mhtml", "d": true, "n": 15, "u": 0}, {"c": "안트로젠", "s": "mhtml", "d": false, "n": 7, "u": 0}, {"c": "에스티팜", "s": "mhtml", "d": true, "n": 9, "u": 0}, {"c": "전북은행", "s": "mhtml", "d": true, "n": 15, "u": 0}, {"c": "제일엠앤에스", "s": "mhtml", "d": false, "n": 15, "u": 0}, {"c": "코스모신소재", "s": "mhtml", "d": false, "n": 7, "u": 0}, {"c": "현대에버다임", "s": "mhtml", "d": true, "n": 15, "u": 0}], "coverage": [["주당액면가", 28], ["연결당기순이익", 28], ["별도당기순이익", 28], ["연결주당순이익", 28], ["현금배당금총액", 28], ["주식배당금총액", 28], ["현금배당성향", 28], ["현금배당수익률", 21], ["주식배당수익률", 19], ["주당현금배당금", 21], ["주당주식배당", 19]], "total": 28, "pay": 16, "qa": {"A": "28/28", "B": 0, "C": 0, "D": 226}};
+document.getElementById('tot').textContent=D.total;
+document.getElementById('stats').innerHTML=
+ '<div class="stat"><div class="n ok">'+D.total+'/'+D.total+'</div><div class="k">정규화 완료</div><div class="s">배당 '+D.pay+' · 무배당 '+(D.total-D.pay)+'</div></div>'+
+ '<div class="stat"><div class="n">11</div><div class="k">표준 지표 종류</div><div class="s">+ 보통주/우선주 분리</div></div>'+
+ '<div class="stat"><div class="n ok">'+D.qa.D+'<span style="font-size:14px">건</span></div><div class="k">원문 대조</div><div class="s">불일치 0</div></div>'+
+ '<div class="stat"><div class="n ok">0</div><div class="k">미매핑 / QA 실패</div><div class="s">B·C·D 전부 통과</div></div>';
+let g='';
+D.companies.forEach(c=>{
+ g+='<div class="cell"><div class="top"><span class="ck">✔</span><span class="nm">'+c.c+'</span>'+
+    '<span class="src src-'+c.s+'">'+(c.s==='mhtml'?'원문':'JSON')+'</span></div>'+
+    '<div class="meta">지표 '+c.n+'행 · <span class="'+(c.d?'pay':'nopay')+'">'+(c.d?'배당':'무배당')+'</span></div></div>';
+});
+document.getElementById('grid').innerHTML=g;
+let cv='';
+D.coverage.forEach(([lab,n])=>{const pct=Math.round(n/D.total*100);
+ cv+='<div class="covrow"><span class="lab">'+lab+'</span><span class="bar"><i style="width:'+pct+'%"></i></span><span class="v">'+n+'/'+D.total+'</span></div>';});
+document.getElementById('cov').innerHTML=cv;
+</script></body></html>
